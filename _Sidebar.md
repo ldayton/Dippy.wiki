@@ -3,8 +3,8 @@
 **[[Configuration]]**
 
 **Extensions**
-- [[File-Editing|File Editing]]
 - [[MCP-Tools]]
+- [[File-Editing|File Editing]]
 
 **Reference**
 - [[Security-Model|Security Model]]
