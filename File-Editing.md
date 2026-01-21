@@ -1,3 +1,6 @@
+> [!WARNING]
+> This feature is a proposal and not yet available.
+
 Dippy analyzes shell commands for output redirects and can control which paths are writable.
 
 ## Setup
