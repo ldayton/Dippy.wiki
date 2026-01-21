@@ -1,5 +1,3 @@
-# File Editing
-
 Dippy analyzes shell commands for output redirects and can control which paths are writable.
 
 ## Setup
