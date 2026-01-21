@@ -4,7 +4,7 @@
 
 **Extensions**
 - [[File-Editing|File Editing]]
-- [[MCP]]
+- [[MCP-Tools]]
 
 **Reference**
 - [[Security-Model|Security Model]]
