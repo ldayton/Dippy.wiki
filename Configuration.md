@@ -1,5 +1,3 @@
-# Configuration
-
 ## Your First Config
 
 Create `~/.dippy/config` (or `.dippy` in a project root):
