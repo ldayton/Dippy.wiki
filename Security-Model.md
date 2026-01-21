@@ -1,5 +1,3 @@
-# Security Model
-
 ## Threat Model
 
 **What we protect against:** AI coding assistants making mistakes — running `rm -rf /` when they meant `rm -rf ./build`, force-pushing to main, overwriting important files.
