@@ -66,10 +66,9 @@ Dippy is **not adversarial** — it protects against AI mistakes, not malicious 
 
 **Extensions:**
 - [[File-Editing]] — Rules for file editing tools
-- [[MCP]] — Rules for Model Context Protocol tools
+- [[MCP-Tools]] — Rules for Model Context Protocol tools
 
 ## Links
 
 - [GitHub Repository](https://github.com/ldayton/Dippy)
-- [README](https://github.com/ldayton/Dippy#readme)
 - [[Security-Model|Security Model]]
