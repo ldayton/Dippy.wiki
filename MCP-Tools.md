@@ -1,5 +1,3 @@
-# MCP Tools
-
 [Model Context Protocol](https://modelcontextprotocol.io/) lets AI assistants use tools beyond shell commands — GitHub API, filesystem operations, databases, and more. Dippy can filter these too.
 
 ## Setup
