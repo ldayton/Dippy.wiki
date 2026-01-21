@@ -1,14 +1,14 @@
 **[[Home]]**
 
-**Core**
-- [[Configuration]]
-- [[Security-Model|Security Model]]
+**[[Configuration]]**
 
 **Extensions**
 - [[File-Editing|File Editing]]
 - [[MCP]]
 
+**Reference**
+- [[Security-Model|Security Model]]
+
 **Links**
-- [Repository](https://github.com/ldayton/Dippy)
-- [README](https://github.com/ldayton/Dippy#readme)
+- [Repo](https://github.com/ldayton/Dippy)
 - [Issues](https://github.com/ldayton/Dippy/issues)
