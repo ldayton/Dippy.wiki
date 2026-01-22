@@ -158,6 +158,29 @@ after npm install "Run npm audit"
 after-mcp mcp__github__create_pull_request "Share the PR link"
 ```
 
+## Aliases
+
+Map wrapper scripts or custom commands to their canonical names:
+
+```
+alias ~/bin/gh gh
+alias mygit git
+allow gh
+allow git status
+```
+
+Now `~/bin/gh pr list` matches `allow gh` and `mygit status` matches `allow git status`.
+
+**Path handling:**
+- `~` expands to home directory
+- Relative paths (`./bin/tool`) resolve against the working directory at match time
+- Absolute paths work as-is
+
+**Notes:**
+- Only the first word (command name) is aliased; arguments pass through unchanged
+- Single-level replacement only (no transitive `a → b → c` chains)
+- Later configs override earlier aliases for the same source
+
 ## Settings
 
 **Change the default decision:**
@@ -192,6 +215,7 @@ allow git *  # Inline comment
 | `deny-mcp`       | `deny-mcp <tool-pattern> "message"`            |
 | `after`          | `after <pattern> "message"`                    |
 | `after-mcp`      | `after-mcp <tool-pattern> "message"`           |
+| `alias`          | `alias <source> <target>`                      |
 | `set default`    | `set default allow` or `set default ask`       |
 | `set log`        | `set log <path>`                               |
 | `set log-full`   | `set log-full`                                 |
