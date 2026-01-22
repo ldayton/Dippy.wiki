@@ -5,7 +5,7 @@
 Create `~/.dippy/config` (or `.dippy` in a project root):
 
 ```
-deny rm -rf * "Use trash instead of rm -rf"
+deny rm -rf "Use trash instead of rm -rf"
 ```
 
 That's it. Now when an AI tries to run `rm -rf anything`, Dippy blocks it and shows the message.
@@ -21,9 +21,9 @@ Three decisions, three directives:
 | `deny`    | Blocked, AI sees your message |
 
 ```
-allow git status           # Safe, let it through
-ask docker run *           # I want to see what it's running
-deny rm -rf * "Use trash"  # Block with guidance
+allow git status         # Safe, let it through
+ask docker run           # I want to see what it's running
+deny rm -rf "Use trash"  # Block with guidance
 ```
 
 Without any config, Dippy defaults to `ask` for unknown commands.
@@ -67,10 +67,10 @@ This lets you allow broadly, then carve out exceptions:
 allow git *
 
 # But block the dangerous ones
-deny git push --force *
+deny git push --force
 deny git push * --force
-deny git reset --hard *
-deny git clean -fd *
+deny git reset --hard
+deny git clean -fd
 ```
 
 Order matters. If you flip it, the `allow git *` would override your denials.
@@ -80,22 +80,22 @@ Order matters. If you flip it, the `allow git *` would override your denials.
 **Git: reads allowed, writes prompted, force operations blocked**
 ```
 allow git status
-allow git log *
-allow git diff *
-allow git show *
-allow git branch -l *
-ask git *
-deny git push --force * "Force push is disabled"
-deny git reset --hard * "Hard reset is disabled"
+allow git log
+allow git diff
+allow git show
+allow git branch -l
+ask git
+deny git push --force "Force push is disabled"
+deny git reset --hard "Hard reset is disabled"
 ```
 
 **Docker: inspection allowed, execution prompted**
 ```
-allow docker ps *
-allow docker images *
-allow docker inspect *
-allow docker logs *
-ask docker *
+allow docker ps
+allow docker images
+allow docker inspect
+allow docker logs
+ask docker
 ```
 
 **Protect system paths:**
@@ -118,7 +118,7 @@ For project-specific rules, create `.dippy` in the project root. Dippy searches 
 
 ```
 # Project .dippy
-deny npm install * "Use pnpm install instead"
+deny npm install "Use pnpm install instead"
 ```
 
 ## Controlling File Writes
@@ -153,8 +153,8 @@ See [[MCP]] for details.
 Send reminders to the AI after commands run:
 
 ```
-after git commit * "Check CI before continuing"
-after npm install * "Run npm audit"
+after git commit "Check CI before continuing"
+after npm install "Run npm audit"
 after-mcp mcp__github__create_pull_request "Share the PR link"
 ```
 
