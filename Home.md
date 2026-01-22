@@ -1,8 +1,6 @@
+**🐤 Less permission fatigue, more momentum. Dippy knows what’s safe to run and keeps Claude on track when plans change.**
+
 <img src="images/dippy.gif" width="200">
-
-**Approval autopilot for AI coding assistants.**
-
-Dippy auto-approves safe shell commands while prompting for destructive operations. It works as a permission hook for Claude Code, Cursor, Gemini CLI, and Codex CLI.
 
 ## How It Works
 
