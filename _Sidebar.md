@@ -3,7 +3,7 @@
 **[[Configuration]]**
 
 **Extensions**
-- [[MCP-Tools]]
+- [[MCP Tools]]
 - [[File-Editing|File Editing]]
 
 **[[VSCode]]**
