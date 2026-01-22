@@ -9,7 +9,7 @@
 **[[VSCode]]**
 
 **Reference**
-- [[Security-Model|Security Model]]
+- [[Security Model]]
 
 **Links**
 - [Repo](https://github.com/ldayton/Dippy)
