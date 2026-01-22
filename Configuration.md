@@ -1,3 +1,5 @@
+> ⚠️ **Note:** Dippy's configuration is evolving. Syntax and behavior may change without warning.
+
 ## Your First Config
 
 Create `~/.dippy/config` (or `.dippy` in a project root):
