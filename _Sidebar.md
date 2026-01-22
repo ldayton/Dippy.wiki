@@ -6,6 +6,8 @@
 - [[MCP-Tools]]
 - [[File-Editing|File Editing]]
 
+**[[VSCode]]**
+
 **Reference**
 - [[Security-Model|Security Model]]
 
