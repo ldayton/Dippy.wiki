@@ -1,4 +1,4 @@
-> ⚠️ **Note:** Dippy's configuration is evolving. Syntax and behavior may change without warning.
+> ⚠️ **Proposal:** This feature is not yet implemented.
 
 Dippy analyzes shell commands for output redirects and can control which paths are writable.
 
