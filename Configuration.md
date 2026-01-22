@@ -28,30 +28,31 @@ Without any config, Dippy defaults to `ask` for unknown commands.
 
 ## Patterns
 
-Start specific, then generalize with wildcards.
+Patterns without wildcards do **prefix matching** by default—they match the command with or without additional arguments.
 
-**Exact match:**
+**Prefix match (default):**
 ```
 allow git status
 ```
-Matches only `git status` with no arguments.
-
-**Trailing wildcard:**
-```
-allow git status *
-```
 Matches `git status`, `git status -s`, `git status --porcelain`, etc.
 
-**Match anything:**
+**Exact match only:**
+```
+allow git status|
+```
+The `|` anchor restricts matching to exactly `git status` with no arguments.
+
+**Explicit wildcard:**
 ```
 allow git *
 ```
-Matches any git command. Broad, but you can override specific cases (see next section).
+Matches any git command. Equivalent to prefix matching but explicit.
 
 **Wildcards:**
 - `*` matches anything (including spaces)
 - `?` matches one character
 - `[abc]` matches a, b, or c
+- `|` at end = exact match only (no additional arguments)
 
 ## Overriding Rules
 
