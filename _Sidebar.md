@@ -4,7 +4,7 @@
 
 **Extensions**
 - [[MCP Tools]]
-- [[File-Editing|File Editing]]
+- [[File Editing]]
 
 **[[VSCode]]**
 
