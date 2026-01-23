@@ -16,36 +16,46 @@ AI requests command → Dippy analyzes → allow/ask/deny → Response to AI
 
 ## Quick Start
 
-1. Install Dippy (requires Python 3.11+):
-   ```bash
-   pip install dippy  # or: uv tool install dippy
-   ```
+### Install
 
-2. Add to your AI assistant's hooks config (e.g., `~/.claude/settings.json`):
-   ```json
-   {
-     "hooks": {
-       "PreToolUse": [
-         {
-           "matcher": "Bash",
-           "hooks": [
-             {
-               "type": "command",
-               "command": "dippy-hook"
-             }
-           ]
-         }
-       ]
-     }
-   }
-   ```
+**Homebrew (recommended):**
+```bash
+brew tap ldayton/dippy
+brew install dippy
+```
 
-3. Create a config file (optional):
-   ```
-   # ~/.dippy/config or .dippy in project root
-   allow git *
-   deny rm -rf * "Use trash instead"
-   ```
+**Manual:**
+```bash
+git clone https://github.com/ldayton/Dippy.git
+```
+
+### Configure
+
+Add to `~/.claude/settings.json` (or use `/hooks` interactively):
+
+```json
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [{ "type": "command", "command": "dippy" }]
+      }
+    ]
+  }
+}
+```
+
+If you installed manually, use the full path instead: `/path/to/Dippy/bin/dippy-hook`
+
+### Customize (optional)
+
+Create a config file at `~/.dippy/config` or `.dippy` in your project root:
+
+```
+allow git *
+deny rm -rf * "Use trash instead"
+```
 
 ## Key Features
 
@@ -65,8 +75,11 @@ Dippy is **not adversarial** — it protects against AI mistakes, not malicious 
 - [[Configuration]] — Config file syntax and options
 
 **Extensions:**
-- [[File Editing]] — Rules for file editing tools
+- [[Afterthoughts]] — Post-command feedback to guide Claude
 - [[MCP Tools]] — Rules for Model Context Protocol tools
+
+**Proposals:**
+- [[File Editing]] — Rules for file editing tools
 
 ## Links
 

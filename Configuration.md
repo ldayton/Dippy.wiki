@@ -134,7 +134,7 @@ deny-redirect /etc/** "System config is protected"
 
 Path patterns use `**` for recursive matching, `*` for single directory level.
 
-See [[File-Editing]] for details.
+See [[File Editing]] for details.
 
 ## MCP Tools
 
@@ -146,17 +146,7 @@ allow-mcp mcp__github__list_*
 deny-mcp mcp__*__delete_* "Deletions need manual approval"
 ```
 
-See [[MCP]] for details.
-
-## Feedback Messages
-
-Send reminders to the AI after commands run:
-
-```
-after git commit "Check CI before continuing"
-after npm install "Run npm audit"
-after-mcp mcp__github__create_pull_request "Share the PR link"
-```
+See [[MCP Tools]] for details.
 
 ## Aliases
 
@@ -213,8 +203,6 @@ allow git *  # Inline comment
 | `allow-mcp`      | `allow-mcp <tool-pattern>`                     |
 | `ask-mcp`        | `ask-mcp <tool-pattern>`                       |
 | `deny-mcp`       | `deny-mcp <tool-pattern> "message"`            |
-| `after`          | `after <pattern> "message"`                    |
-| `after-mcp`      | `after-mcp <tool-pattern> "message"`           |
 | `alias`          | `alias <source> <target>`                      |
 | `set default`    | `set default allow` or `set default ask`       |
 | `set log`        | `set log <path>`                               |

@@ -12,17 +12,14 @@ File editing filtering isn't enabled by default. Add matchers for Edit and Write
     "PreToolUse": [
       {
         "matcher": "Edit|Write",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "dippy-hook"
-          }
-        ]
+        "hooks": [{ "type": "command", "command": "dippy" }]
       }
     ]
   }
 }
 ```
+
+If you installed manually, use the full path instead: `/path/to/Dippy/bin/dippy-hook`
 
 ## Your First Redirect Rule
 

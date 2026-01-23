@@ -12,17 +12,14 @@ MCP filtering isn't enabled by default. Add an MCP matcher to your PreToolUse ho
     "PreToolUse": [
       {
         "matcher": "mcp__.*",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "dippy-hook"
-          }
-        ]
+        "hooks": [{ "type": "command", "command": "dippy" }]
       }
     ]
   }
 }
 ```
+
+If you installed manually, use the full path instead: `/path/to/Dippy/bin/dippy-hook`
 
 Without this, Dippy only sees shell commands.
 
@@ -123,15 +120,6 @@ allow-mcp mcp__filesystem__read_*
 ask-mcp mcp__*
 ```
 
-## Feedback Messages
-
-Send reminders to the AI after MCP tools run:
-
-```
-after-mcp mcp__github__create_pull_request "Share the PR link"
-after-mcp mcp__github__create_issue "Add to the project board"
-```
-
 ## Quick Reference
 
 **Directives:**
@@ -141,7 +129,6 @@ after-mcp mcp__github__create_issue "Add to the project board"
 | `allow-mcp` | `allow-mcp <pattern>`                                  |
 | `ask-mcp`   | `ask-mcp <pattern>`                                    |
 | `deny-mcp`  | `deny-mcp <pattern>` or `deny-mcp <pattern> "message"` |
-| `after-mcp` | `after-mcp <pattern> "message"`                        |
 
 **GitHub tools:**
 

@@ -3,10 +3,14 @@
 **[[Configuration]]**
 
 **Extensions**
+- [[Afterthoughts]]
 - [[MCP Tools]]
+
+**Proposals**
 - [[File Editing]]
 
-**[[VSCode]]**
+**Extras**
+- [[VSCode]]
 
 **Reference**
 - [[Security Model]]
