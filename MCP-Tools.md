@@ -96,6 +96,7 @@ deny-mcp mcp__github__merge_* "Review PRs in browser first"
 allow-mcp mcp__github__get_*
 allow-mcp mcp__github__list_*
 allow-mcp mcp__github__search_*
+allow-mcp mcp__github__*_read
 ask-mcp mcp__github__create_*
 ask-mcp mcp__github__update_*
 deny-mcp mcp__github__delete_* "Deletions need manual approval"
