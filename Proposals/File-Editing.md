@@ -100,7 +100,7 @@ deny-redirect /** "Writes outside workspace not allowed"
 Redirect rules are checked **in addition to** command rules. A command must pass both:
 
 ```
-allow git log *
+allow git log
 deny-redirect /etc/**
 ```
 

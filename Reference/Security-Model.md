@@ -65,8 +65,8 @@ Two different rules apply in different contexts:
 
 **Config rules:** Last match wins (like gitconfig). This lets you allow broadly then deny specifics:
 ```
-allow git *
-deny git push --force *
+allow git
+deny git push --force
 ```
 
 **Combining decisions:** Most restrictive wins when merging results from different parts of a compound command:
@@ -112,8 +112,8 @@ Other handlers: 7z, ansible, auth0, awk, azure, black, cargo, cdk, curl, dmesg, 
 
 ```
 Command: rm -rf /tmp/build
-Pattern: ask rm *
-Result:  MATCH → ask for approval
+Pattern: ask rm
+Result:  MATCH → ask for approval (prefix match)
 ```
 
 Path normalization happens before matching:
@@ -208,14 +208,14 @@ Command substitutions in unquoted heredocs are analyzed. Quoted heredocs (`<<'EO
 **Effective patterns:**
 ```
 # These work because parser extracts the rm command
-ask rm -rf *
-ask rm -rf /*
+ask rm -rf
+ask rm -rf /
 
 # Catches dangerous git operations
-ask git push --force *
-ask git reset --hard *
+ask git push --force
+ask git reset --hard
 
-# Protect sensitive files
+# Protect sensitive files (redirect patterns still use globs)
 ask-redirect /etc/*
 ask-redirect ~/.ssh/*
 ask-redirect **/.env*
@@ -224,7 +224,7 @@ ask-redirect **/.env*
 **What patterns can't catch:**
 ```
 # Can't see inside scripts
-./malicious-script.sh    # Pattern "ask rm *" won't help
+./malicious-script.sh    # Pattern "ask rm" won't help
 
 # Can't see after variable expansion
 rm -rf $DANGEROUS_PATH   # We see literal "$DANGEROUS_PATH"

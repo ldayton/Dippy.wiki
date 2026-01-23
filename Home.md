@@ -53,8 +53,8 @@ If you installed manually, use the full path instead: `/path/to/Dippy/bin/dippy-
 Create a config file at `~/.dippy/config` or `.dippy` in your project root:
 
 ```
-allow git *
-deny rm -rf * "Use trash instead"
+allow git                        # Matches git, git commit, git push, etc.
+deny rm -rf "Use trash instead"  # Matches rm -rf, rm -rf /, etc.
 ```
 
 ## Key Features

@@ -63,8 +63,8 @@ Rules are evaluated in order. **Last match wins.**
 This lets you allow broadly, then carve out exceptions:
 
 ```
-# Allow all git commands
-allow git *
+# Allow all git commands (prefix match)
+allow git
 
 # But block the dangerous ones
 deny git push --force
@@ -73,7 +73,7 @@ deny git reset --hard
 deny git clean -fd
 ```
 
-Order matters. If you flip it, the `allow git *` would override your denials.
+Order matters. If you flip it, the `allow git` would override your denials.
 
 ## Common Scenarios
 
@@ -188,7 +188,7 @@ set log-full         # Include full command text
 
 ```
 # Full line comment
-allow git *  # Inline comment
+allow git status  # Inline comment
 ```
 
 ## Quick Reference
