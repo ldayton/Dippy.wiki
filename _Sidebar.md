@@ -10,6 +10,7 @@
 - [[File Editing]]
 
 **Extras**
+- [[Statusline]]
 - [[VSCode]]
 
 **Reference**
