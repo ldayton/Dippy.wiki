@@ -8,42 +8,60 @@
 
 **Approve what we know is safe. Ask about everything else.**
 
-Dippy uses a conservative allowlist approach:
+Dippy uses a conservative allowlist approach. For each simple command, checks happen in this order:
 
 1. **Config rules** (highest priority) — User-defined overrides
-2. **Built-in allowlist** — Known safe read-only commands
-3. **CLI handlers** — Tool-specific logic for git, docker, kubectl, etc.
-4. **Default: ask** — Unknown commands always prompt
+2. **Wrapper commands** — `time`, `timeout`, `command` are unwrapped; inner command analyzed
+3. **Built-in allowlist** — Known safe read-only commands
+4. **Version/help** — `--help`, `--version`, `-h` auto-approved on any command
+5. **CLI handlers** — Tool-specific logic for git, docker, kubectl, etc.
+6. **Default: ask** — Unknown commands always prompt
 
 This means Dippy errs on the side of caution. If we don't recognize a command, we ask. There's no blocklist of "dangerous" patterns — instead, anything not explicitly safe requires approval.
 
 ## Built-in Safe Commands
 
-About 90 read-only commands are pre-approved:
+Over 200 read-only commands are pre-approved:
 
-- **File viewing:** cat, head, tail, less, bat
-- **Directory listing:** ls, tree, exa, find
-- **Search:** grep, rg, ag, ack
-- **Info:** stat, file, wc, du, df, pwd
-- **Text processing:** cut, sort, uniq, diff, jq
-- **System info:** ps, whoami, hostname, uname, date
-- **Network diagnostics:** ping, dig, netstat
+- **File viewing:** cat, head, tail, less, bat, zcat, hexdump
+- **Directory listing:** ls, tree, exa, eza, dir
+- **Search:** grep, rg, ag, ack, locate, mdfind
+- **Info:** stat, file, wc, du, df, pwd, readlink
+- **Text processing:** cut, uniq, diff, jq, tr, paste, nl
+- **System info:** ps, whoami, hostname, uname, date, uptime
+- **Network diagnostics:** ping, dig, netstat, host, whois
+- **Binary analysis:** nm, objdump, otool, ldd, readelf
+- **Checksums:** md5sum, sha256sum, shasum, cksum
+- **Conditionals:** `[`, test (after checking arguments for cmdsubs)
 
 ## CLI Handlers
 
-Complex tools get specialized handlers that understand their subcommands:
+Over 45 complex tools get specialized handlers that understand their subcommands:
 
-| Tool    | Safe                      | Needs Approval              |
-| ------- | ------------------------- | --------------------------- |
-| git     | status, log, diff, branch | push, commit, reset, rebase |
-| docker  | ps, images, inspect       | run, rm, stop, build        |
-| kubectl | get, describe, logs       | delete, apply, exec         |
-| aws     | s3 ls, ec2 describe-*     | s3 rm, ec2 terminate-*      |
+| Tool      | Safe                      | Needs Approval              |
+| --------- | ------------------------- | --------------------------- |
+| git       | status, log, diff, branch | push, commit, reset, rebase |
+| docker    | ps, images, inspect       | run, rm, stop, build        |
+| kubectl   | get, describe, logs       | delete, apply, exec         |
+| aws       | s3 ls, ec2 describe-*     | s3 rm, ec2 terminate-*      |
+| terraform | plan, show, validate      | apply, destroy              |
+| gh        | pr list, issue view       | pr merge, repo delete       |
+| npm       | list, outdated, view      | install, publish, uninstall |
+| brew      | list, info, search        | install, uninstall, upgrade |
+
+Other handlers: 7z, ansible, auth0, awk, azure, black, cargo, cdk, curl, dmesg, env, fd, find, fzf, gcloud, helm, ifconfig, ip, isort, journalctl, openssl, packer, pip, pre-commit, prometheus, pytest, python, ruff, sed, sort, tar, tee, uv, wget, xargs, xxd, yq
 
 ## Decision Priority
 
-When multiple rules could apply, most restrictive wins:
+Two different rules apply in different contexts:
 
+**Config rules:** Last match wins (like gitconfig). This lets you allow broadly then deny specifics:
+```
+allow git *
+deny git push --force *
+```
+
+**Compound commands:** Most restrictive wins when combining decisions from different parts:
 ```
 deny > ask > allow
 ```
@@ -141,6 +159,8 @@ Result:   MATCH → ask for approval
 
 Even if the command itself is allowed, the redirect can trigger review.
 
+**Default behavior:** Output redirects (`>`, `>>`, `2>`, etc.) with no matching redirect rule default to **ask**. This prevents accidental overwrites even without explicit rules.
+
 ## Approval Granularity
 
 Each simple command gets its own approval decision. For:
@@ -151,8 +171,10 @@ cd /tmp && rm -rf * && echo "done"
 
 The parser extracts three commands. Each is matched:
 1. `cd /tmp` → check rules
-2. `rm -rf *` → check rules
+2. `rm -rf *` → check rules (paths resolved relative to `/tmp`)
 3. `echo "done"` → check rules
+
+**cd tracking:** When a compound command starts with `cd <literal>`, subsequent commands have paths resolved relative to that directory. This ensures `cd /tmp && rm -rf *` correctly analyzes paths in `/tmp`, not the original cwd.
 
 If ANY command requires approval, the whole pipeline requires approval. We can't partially execute.
 
@@ -202,6 +224,14 @@ diff <(cat a) <(cat b)
 ```
 
 Commands extracted: `cat a`, `cat b`, `diff <(...) <(...)`.
+
+### Command Substitution Injection
+
+```bash
+git push $(echo origin) main
+```
+
+Even if the inner command (`echo origin`) is safe, passing a pure `$(...)` as an argument to a CLI handler that needs approval triggers an ask. This prevents injection attacks where a safe-looking cmdsub could be replaced with something dangerous.
 
 ### Arithmetic Expressions
 
