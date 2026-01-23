@@ -4,18 +4,12 @@
 
 ## Setup
 
-MCP filtering isn't enabled by default. Add an MCP matcher to your PreToolUse hooks:
+MCP filtering isn't enabled by default. Add this alongside your existing `PreToolUse` Bash hook in `~/.claude/settings.json`:
 
 ```json
 {
-  "hooks": {
-    "PreToolUse": [
-      {
-        "matcher": "mcp__.*",
-        "hooks": [{ "type": "command", "command": "dippy" }]
-      }
-    ]
-  }
+  "matcher": "mcp__.*",
+  "hooks": [{ "type": "command", "command": "dippy" }]
 }
 ```
 

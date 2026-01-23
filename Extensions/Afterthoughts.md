@@ -4,25 +4,15 @@ Afterthoughts send feedback to Claude *after* commands run successfully. Use the
 
 ## Setup
 
-Afterthoughts require a `PostToolUse` hook. Add this alongside your existing `PreToolUse` hook:
+Afterthoughts require a `PostToolUse` hook. Add this alongside your existing `PreToolUse` hook in `~/.claude/settings.json`:
 
 ```json
-{
-  "hooks": {
-    "PreToolUse": [
-      {
-        "matcher": "Bash",
-        "hooks": [{ "type": "command", "command": "dippy" }]
-      }
-    ],
-    "PostToolUse": [
-      {
-        "matcher": "Bash",
-        "hooks": [{ "type": "command", "command": "dippy" }]
-      }
-    ]
+"PostToolUse": [
+  {
+    "matcher": "Bash",
+    "hooks": [{ "type": "command", "command": "dippy" }]
   }
-}
+]
 ```
 
 If you installed manually, use the full path instead: `/path/to/Dippy/bin/dippy-hook`
@@ -89,23 +79,19 @@ after-mcp mcp__github__create_pull_request "Share the PR link"
 after-mcp mcp__github__create_issue "Add to the project board"
 ```
 
-MCP afterthoughts require both `PostToolUse` hooks:
+MCP afterthoughts require an MCP matcher in `PostToolUse`:
 
 ```json
-{
-  "hooks": {
-    "PostToolUse": [
-      {
-        "matcher": "Bash",
-        "hooks": [{ "type": "command", "command": "dippy" }]
-      },
-      {
-        "matcher": "mcp__.*",
-        "hooks": [{ "type": "command", "command": "dippy" }]
-      }
-    ]
+"PostToolUse": [
+  {
+    "matcher": "Bash",
+    "hooks": [{ "type": "command", "command": "dippy" }]
+  },
+  {
+    "matcher": "mcp__.*",
+    "hooks": [{ "type": "command", "command": "dippy" }]
   }
-}
+]
 ```
 
 If you installed manually, use the full path instead: `/path/to/Dippy/bin/dippy-hook`

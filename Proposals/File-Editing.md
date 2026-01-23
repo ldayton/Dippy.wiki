@@ -4,18 +4,12 @@ Dippy analyzes shell commands for output redirects and can control which paths a
 
 ## Setup
 
-File editing filtering isn't enabled by default. Add matchers for Edit and Write tools to your PreToolUse hooks:
+File editing filtering isn't enabled by default. Add this alongside your existing `PreToolUse` Bash hook in `~/.claude/settings.json`:
 
 ```json
 {
-  "hooks": {
-    "PreToolUse": [
-      {
-        "matcher": "Edit|Write",
-        "hooks": [{ "type": "command", "command": "dippy" }]
-      }
-    ]
-  }
+  "matcher": "Edit|Write",
+  "hooks": [{ "type": "command", "command": "dippy" }]
 }
 ```
 
