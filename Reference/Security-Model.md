@@ -17,56 +17,7 @@ Dippy uses a conservative allowlist approach. For each simple command, checks ha
 5. **CLI handlers** — Tool-specific logic for git, docker, kubectl, etc.
 6. **Default: ask** — Unknown commands always prompt
 
-This means Dippy errs on the side of caution. If we don't recognize a command, we ask. There's no blocklist of "dangerous" patterns — instead, anything not explicitly safe requires approval.
-
-## Built-in Safe Commands
-
-Over 200 read-only commands are pre-approved:
-
-- **File viewing:** cat, head, tail, less, bat, zcat, hexdump
-- **Directory listing:** ls, tree, exa, eza, dir
-- **Search:** grep, rg, ag, ack, locate, mdfind
-- **Info:** stat, file, wc, du, df, pwd, readlink
-- **Text processing:** cut, uniq, diff, jq, tr, paste, nl
-- **System info:** ps, whoami, hostname, uname, date, uptime
-- **Network diagnostics:** ping, dig, netstat, host, whois
-- **Binary analysis:** nm, objdump, otool, ldd, readelf
-- **Checksums:** md5sum, sha256sum, shasum, cksum
-- **Conditionals:** `[`, test (after checking arguments for cmdsubs)
-
-## CLI Handlers
-
-Over 45 complex tools get specialized handlers that understand their subcommands:
-
-| Tool      | Safe                      | Needs Approval              |
-| --------- | ------------------------- | --------------------------- |
-| git       | status, log, diff, branch | push, commit, reset, rebase |
-| docker    | ps, images, inspect       | run, rm, stop, build        |
-| kubectl   | get, describe, logs       | delete, apply, exec         |
-| aws       | s3 ls, ec2 describe-*     | s3 rm, ec2 terminate-*      |
-| terraform | plan, show, validate      | apply, destroy              |
-| gh        | pr list, issue view       | pr merge, repo delete       |
-| npm       | list, outdated, view      | install, publish, uninstall |
-| brew      | list, info, search        | install, uninstall, upgrade |
-
-Other handlers: 7z, ansible, auth0, awk, azure, black, cargo, cdk, curl, dmesg, env, fd, find, fzf, gcloud, helm, ifconfig, ip, isort, journalctl, openssl, packer, pip, pre-commit, prometheus, pytest, python, ruff, sed, sort, tar, tee, uv, wget, xargs, xxd, yq
-
-## Decision Priority
-
-Two different rules apply in different contexts:
-
-**Config rules:** Last match wins (like gitconfig). This lets you allow broadly then deny specifics:
-```
-allow git *
-deny git push --force *
-```
-
-**Compound commands:** Most restrictive wins when combining decisions from different parts:
-```
-deny > ask > allow
-```
-
-If a pipeline has one unsafe command, the whole thing requires approval.
+There's no blocklist of "dangerous" patterns — anything not explicitly safe requires approval.
 
 ## Architecture
 
@@ -101,39 +52,63 @@ If a pipeline has one unsafe command, the whole thing requires approval.
                     ┌─────────────────────────────┐
                     │     Combine Decisions       │
                     │                             │
-                    │  deny > ask > allow         │
+                    │  Most restrictive wins      │
                     │  Result: ASK                │
                     └─────────────────────────────┘
 ```
 
-## What the Parser Handles
+Each simple command is checked against the 6-step process. Decisions are combined — if ANY part requires approval, the whole pipeline requires approval.
 
-The parser breaks down bash syntax BEFORE rule matching:
+## Decision Priority
 
-| Syntax      | Example    | Parser Output                 |
-| ----------- | ---------- | ----------------------------- |
-| Semicolon   | `a; b`     | commands: `a`, `b`            |
-| And         | `a && b`   | commands: `a`, `b`            |
-| Or          | `a \|\| b` | commands: `a`, `b`            |
-| Pipe        | `a \| b`   | commands: `a`, `b`            |
-| Subshell    | `(a; b)`   | commands: `a`, `b`            |
-| Command sub | `a $(b)`   | commands: `b`, `a $(...)`     |
-| Redirect    | `a > f`    | commands: `a`, redirects: `f` |
-| Here-doc    | `a <<EOF`  | commands: `a`                 |
+Two different rules apply in different contexts:
 
-**The rule engine never sees shell metacharacters.** It only sees simple command strings.
+**Config rules:** Last match wins (like gitconfig). This lets you allow broadly then deny specifics:
+```
+allow git *
+deny git push --force *
+```
 
-## What the Parser Does NOT Handle
+**Combining decisions:** Most restrictive wins when merging results from different parts of a compound command:
+```
+deny > ask > allow
+```
 
-- **Variable expansion:** `$HOME` stays as `$HOME` (shell expands it later)
-- **Glob expansion:** `*.txt` stays as `*.txt` (shell expands it later)
-- **Alias resolution:** We don't know what aliases exist
+## What's Pre-Approved
 
-These are expanded by the shell AFTER approval. We match the literal string.
+**Built-in safe commands** — Over 200 read-only commands:
 
-## Command Matching
+| Category             | Examples                                    |
+| -------------------- | ------------------------------------------- |
+| File viewing         | cat, head, tail, less, bat, zcat, hexdump   |
+| Directory listing    | ls, tree, exa, eza, dir                     |
+| Search               | grep, rg, ag, ack, locate, mdfind           |
+| Info                 | stat, file, wc, du, df, pwd, readlink       |
+| Text processing      | cut, uniq, diff, jq, tr, paste, nl          |
+| System info          | ps, whoami, hostname, uname, date, uptime   |
+| Network diagnostics  | ping, dig, netstat, host, whois             |
+| Binary analysis      | nm, objdump, otool, ldd, readelf            |
+| Checksums            | md5sum, sha256sum, shasum, cksum            |
+| Conditionals         | `[`, test (arguments checked for cmdsubs)   |
 
-After parsing, each simple command is matched against rules:
+**CLI handlers** — Over 45 tools with subcommand-aware logic:
+
+| Tool      | Safe                      | Needs Approval              |
+| --------- | ------------------------- | --------------------------- |
+| git       | status, log, diff, branch | push, commit, reset, rebase |
+| docker    | ps, images, inspect       | run, rm, stop, build        |
+| kubectl   | get, describe, logs       | delete, apply, exec         |
+| aws       | s3 ls, ec2 describe-*     | s3 rm, ec2 terminate-*      |
+| terraform | plan, show, validate      | apply, destroy              |
+| gh        | pr list, issue view       | pr merge, repo delete       |
+| npm       | list, outdated, view      | install, publish, uninstall |
+| brew      | list, info, search        | install, uninstall, upgrade |
+
+Other handlers: 7z, ansible, auth0, awk, azure, black, cargo, cdk, curl, dmesg, env, fd, find, fzf, gcloud, helm, ifconfig, ip, isort, journalctl, openssl, packer, pip, pre-commit, prometheus, pytest, python, ruff, sed, sort, tar, tee, uv, wget, xargs, xxd, yq
+
+## Rule Matching
+
+**Commands** are normalized and matched against patterns:
 
 ```
 Command: rm -rf /tmp/build
@@ -146,9 +121,7 @@ Path normalization happens before matching:
 - `~/bar` → `/home/user/bar`
 - `../baz` → resolved against cwd
 
-## Redirect Matching
-
-Redirect targets are extracted and matched separately:
+**Redirects** are extracted and matched separately:
 
 ```
 Command: echo "data" > ~/.ssh/authorized_keys
@@ -157,105 +130,70 @@ Pattern:  ask-redirect ~/.ssh/*
 Result:   MATCH → ask for approval
 ```
 
-Even if the command itself is allowed, the redirect can trigger review.
+Even if the command itself is allowed, the redirect can trigger review. Output redirects (`>`, `>>`, `2>`, etc.) with no matching rule default to **ask**.
 
-**Default behavior:** Output redirects (`>`, `>>`, `2>`, etc.) with no matching redirect rule default to **ask**. This prevents accidental overwrites even without explicit rules.
+## Parser Behavior
 
-## Approval Granularity
+**What the parser handles** — bash syntax is broken down BEFORE rule matching:
 
-Each simple command gets its own approval decision. For:
+| Syntax      | Example    | Parser Output                 |
+| ----------- | ---------- | ----------------------------- |
+| Semicolon   | `a; b`     | commands: `a`, `b`            |
+| And         | `a && b`   | commands: `a`, `b`            |
+| Or          | `a \|\| b` | commands: `a`, `b`            |
+| Pipe        | `a \| b`   | commands: `a`, `b`            |
+| Subshell    | `(a; b)`   | commands: `a`, `b`            |
+| Command sub | `a $(b)`   | commands: `b`, `a $(...)`     |
+| Redirect    | `a > f`    | commands: `a`, redirects: `f` |
+| Here-doc    | `a <<EOF`  | commands: `a`                 |
 
-```bash
-cd /tmp && rm -rf * && echo "done"
-```
+The rule engine never sees shell metacharacters — only simple command strings.
 
-The parser extracts three commands. Each is matched:
-1. `cd /tmp` → check rules
-2. `rm -rf *` → check rules (paths resolved relative to `/tmp`)
-3. `echo "done"` → check rules
+**What the parser does NOT handle:**
 
-**cd tracking:** When a compound command starts with `cd <literal>`, subsequent commands have paths resolved relative to that directory. This ensures `cd /tmp && rm -rf *` correctly analyzes paths in `/tmp`, not the original cwd.
+- **Variable expansion:** `$HOME` stays as `$HOME` (shell expands it later)
+- **Glob expansion:** `*.txt` stays as `*.txt` (shell expands it later)
+- **Alias resolution:** We don't know what shell aliases exist
 
-If ANY command requires approval, the whole pipeline requires approval. We can't partially execute.
+These are expanded by the shell AFTER approval. We match the literal string.
 
 ## Edge Cases
 
-### Nested Command Substitution
+**cd tracking:** When a compound command starts with `cd <literal>`, subsequent commands have paths resolved relative to that directory:
+```bash
+cd /tmp && rm -rf *   # paths resolved relative to /tmp, not original cwd
+```
 
+**Nested command substitution:**
 ```bash
 echo $(cat $(find . -name "*.txt"))
 ```
+Parser extracts innermost first: `find`, then `cat $(...)`, then `echo $(...)`.
 
-Parser extracts innermost first:
-1. `find . -name "*.txt"`
-2. `cat $(...)`
-3. `echo $(...)`
+**Cmdsub injection protection:**
+```bash
+git push $(echo origin) main
+```
+Even if the inner command is safe, passing a pure `$(...)` as an argument to a CLI handler that needs approval triggers an ask.
 
-### Redirects in Subshells
-
+**Redirects in subshells:**
 ```bash
 (echo foo > /tmp/a) > /tmp/b
 ```
+Both `/tmp/a` and `/tmp/b` are checked against redirect rules.
 
-Redirects: `/tmp/a`, `/tmp/b` — both checked against redirect rules.
-
-### Here-documents
-
-```bash
-cat > /etc/passwd <<EOF
-root:x:0:0::/root:/bin/bash
-EOF
-```
-
-Redirect `/etc/passwd` is extracted and matched. Unquoted heredocs are also scanned for command substitutions:
-
+**Unquoted heredocs:**
 ```bash
 cat <<EOF
 $(rm -rf /)
 EOF
 ```
+Command substitutions in unquoted heredocs are analyzed. Quoted heredocs (`<<'EOF'`) are treated as data.
 
-This triggers approval because the cmdsub contains `rm -rf /`. Quoted heredocs (`<<'EOF'`) are not expanded by bash, so they're treated as data.
-
-### Process Substitution
-
-```bash
-diff <(cat a) <(cat b)
-```
-
-Commands extracted: `cat a`, `cat b`, `diff <(...) <(...)`.
-
-### Command Substitution Injection
-
-```bash
-git push $(echo origin) main
-```
-
-Even if the inner command (`echo origin`) is safe, passing a pure `$(...)` as an argument to a CLI handler that needs approval triggers an ask. This prevents injection attacks where a safe-looking cmdsub could be replaced with something dangerous.
-
-### Arithmetic Expressions
-
-```bash
-(( x = $(dangerous_cmd) ))
-```
-
-Command substitutions inside `(( ))` arithmetic are analyzed.
-
-### Parameter Expansions
-
-```bash
-echo ${x:-$(rm -rf /)}
-```
-
-Command substitutions nested in parameter expansions (`${x:-...}`, `${x:=...}`, etc.) are analyzed.
-
-### C-style For Loops
-
-```bash
-for (( i=$(rm foo); i<10; i++ )); do echo $i; done
-```
-
-Command substitutions in init, condition, and increment expressions are analyzed.
+**Cmdsubs in expressions:** Command substitutions are analyzed inside:
+- Arithmetic: `(( x = $(cmd) ))`
+- Parameter expansions: `${x:-$(cmd)}`
+- C-style for loops: `for (( i=$(cmd); ... ))`
 
 ## Trust Assumptions
 
@@ -265,8 +203,9 @@ Command substitutions in init, condition, and increment expressions are analyzed
 
 3. **Single-layer execution:** The command runs in one shell. We don't trace into scripts or binaries that are executed.
 
-## Effective Patterns
+## Pattern Tips
 
+**Effective patterns:**
 ```
 # These work because parser extracts the rm command
 ask rm -rf *
@@ -282,8 +221,7 @@ ask-redirect ~/.ssh/*
 ask-redirect **/.env*
 ```
 
-## What Patterns Can't Catch
-
+**What patterns can't catch:**
 ```
 # Can't see inside scripts
 ./malicious-script.sh    # Pattern "ask rm *" won't help
@@ -291,15 +229,14 @@ ask-redirect **/.env*
 # Can't see after variable expansion
 rm -rf $DANGEROUS_PATH   # We see literal "$DANGEROUS_PATH"
 
-# Can't resolve aliases
+# Can't resolve shell aliases
 ll                       # If aliased to "ls -la", we see "ll"
 ```
 
 ## Summary
 
-The key insight: **rule matching operates on parsed commands, not raw bash.**
+**Rule matching operates on parsed commands, not raw bash.**
 
-This means:
 - `echo hi; rm -rf /` → two commands, each matched separately
 - Patterns are simple globs, not shell-aware
 - Parser handles the complexity, rule engine stays simple
