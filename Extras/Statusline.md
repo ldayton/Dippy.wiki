@@ -14,18 +14,16 @@ A custom statusline for Claude Code showing model, directory, git info, context 
 
 ## Setup
 
-Add a `Notification` hook alongside your existing `PreToolUse` Bash hook in `~/.claude/settings.json`:
+Add a `statusLine` entry to `~/.claude/settings.json`:
 
 ```json
-"Notification": [
-  {
-    "matcher": "statusline",
-    "hooks": [{ "type": "command", "command": "dippy-statusline" }]
-  }
-]
+"statusLine": {
+  "type": "command",
+  "command": "dippy-statusline"
+}
 ```
 
-If you installed manually, use the full path instead: `/path/to/Dippy/src/dippy/statusline.py`
+If you installed manually, use the full path instead: `/path/to/Dippy/bin/dippy-statusline`
 
 ## Configuration
 
@@ -48,7 +46,7 @@ STYLES = {
 
 ## Logging
 
-Debug logs are written to `~/.claude/statusline.log` (max 1MB, rotates automatically).
+Debug logs are written to `~/.claude/dippy-statusline.log` (max 1MB, rotates automatically).
 
 ## Caching
 
