@@ -8,11 +8,11 @@
 AI requests command → Dippy analyzes → allow/ask/deny → Response to AI
 ```
 
-| Decision | Meaning |
-|----------|---------|
-| **allow** | Safe command, auto-approved |
-| **ask** | Ambiguous, prompt user |
-| **deny** | Dangerous, blocked with message |
+| Decision  | Meaning                         |
+| --------- | ------------------------------- |
+| **allow** | Safe command, auto-approved     |
+| **ask**   | Ambiguous, prompt user          |
+| **deny**  | Dangerous, blocked with message |
 
 ## Quick Start
 
