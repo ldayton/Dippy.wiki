@@ -172,6 +172,41 @@ def classify(ctx: HandlerContext) -> Classification:
     return Classification("delegate", inner_command=shlex.join(inner_tokens))
 ```
 
+## Handler Styles
+
+These are informal patterns, not formal types. They describe common approaches handlers take to classify commands.
+
+**Subcommand** — Multi-level CLIs where safety depends on which subcommand is invoked. The handler checks the subcommand against safe/unsafe lists.
+
+- `git`: `git status` safe, `git push` unsafe
+- `docker`: `docker ps` safe, `docker run` unsafe
+- `kubectl`: `kubectl get` safe, `kubectl delete` unsafe
+
+**Flag-check** — Commands that are safe by default but have specific flags that enable writes or other side effects.
+
+- `sed`: Safe for transforms, `-i` modifies files in place
+- `curl`: Safe for GET requests, `-d`/`-X POST` sends data
+- `tar`: `-t` lists contents, `-x` extracts files
+
+**Delegate** — Wrapper commands that execute other commands. The handler extracts the inner command and delegates classification to the analyzer.
+
+- `xargs`: `xargs rm` delegates to `rm` classification
+- `env`: `env FOO=bar python script.py` delegates to `python`
+- `docker exec`: `docker exec container ls` delegates to `ls`
+
+**Arg-count** — Simple commands where the number of arguments determines safety. Typically viewing vs. modifying.
+
+- `ifconfig`: `ifconfig eth0` views, `ifconfig eth0 192.168.1.1` modifies
+- `sysctl`: `sysctl kern.maxfiles` reads, `sysctl kern.maxfiles=1024` writes
+
+**Ask** — Commands with no safe mode. Every invocation requires confirmation.
+
+- `rm`: Always deletes
+- `mktemp`: Always creates files
+- `pbcopy`: Always modifies clipboard
+
+Most handlers combine patterns. The `git` handler is primarily subcommand-based but uses flag-checking within subcommands (`git branch -d` is unsafe, `git branch --list` is safe).
+
 ## Existing Handlers
 
 50+ handlers cover common tools:

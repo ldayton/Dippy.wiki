@@ -14,6 +14,7 @@
 - [[VSCode]]
 
 **Reference**
+- [[Handler Model]]
 - [[Security Model]]
 
 **Links**
