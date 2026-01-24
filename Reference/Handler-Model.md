@@ -161,15 +161,13 @@ def classify(ctx: HandlerContext) -> Classification:
 **Delegation** — Wrapper commands:
 
 ```python
-import shlex
-
 def classify(ctx: HandlerContext) -> Classification:
     tokens = ctx.tokens
     # Skip flags to find inner command
     inner_tokens = tokens[2:]
     if not inner_tokens:
         return Classification("ask")
-    return Classification("delegate", inner_command=shlex.join(inner_tokens))
+    return Classification("delegate", inner_command=" ".join(inner_tokens))
 ```
 
 ## Handler Styles
