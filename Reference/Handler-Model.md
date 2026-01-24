@@ -31,6 +31,7 @@ class Classification:
     inner_command: str | None = None       # Required when action="delegate"
     description: str | None = None         # Override default description
     redirect_targets: tuple[str, ...] = () # File paths to check
+    remote: bool = False                   # Inner command runs in remote context
 ```
 
 ## Classification Actions
