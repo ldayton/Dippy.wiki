@@ -207,7 +207,7 @@ Most handlers combine patterns. The `git` handler is primarily subcommand-based 
 
 ## Existing Handlers
 
-75+ handlers cover common tools:
+80+ handlers cover common tools:
 
 | Category         | Handlers                                       |
 | ---------------- | ---------------------------------------------- |

@@ -91,7 +91,7 @@ deny > ask > allow
 | Checksums            | md5sum, sha256sum, shasum, cksum            |
 | Conditionals         | `[`, test (arguments checked for cmdsubs)   |
 
-**CLI handlers** — Over 75 tools with subcommand-aware logic:
+**CLI handlers** — Over 80 tools with subcommand-aware logic:
 
 | Tool      | Safe                      | Needs Approval              |
 | --------- | ------------------------- | --------------------------- |
