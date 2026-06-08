@@ -60,7 +60,7 @@ deny rm -rf "Use trash instead"  # Matches rm -rf, rm -rf /, etc.
 ## Key Features
 
 - **Zero dependencies** — Pure Python, hand-written bash parser
-- **Multi-platform** — Claude Code, Cursor, Gemini CLI, Codex CLI
+- **Claude Code hook** — drop-in `PreToolUse` integration
 - **Allowlist-based** — Approves known-safe commands, asks about unknowns
 - **Project configs** — `.dippy` file in project root for per-project rules
 - **Audit logging** — Optional JSON log of all decisions
